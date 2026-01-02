@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Game Tài Xỉu - Người Chơi</title>
+    <link rel="stylesheet" href="style.css?v=7">
+</head>
+<body class="player-page">
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="login-logo-container">
+                <img src="icon_from_uploaded_optimized_512x512.png" alt="Logo" class="login-logo">
+            </div>
+            
+            <div id="playerIdDisplay" style="display:none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 5px;">MÃ NGƯỜI CHƠI</div>
+                <div id="displayPlayerId" style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">---</div>
+            </div>
+            
+            <div id="playerNicknameDisplay" style="display:none; font-size: 18px; color: #333; margin-bottom: 20px;">
+                <span id="displayNickname">Người chơi</span>
+            </div>
+            
+            <h2 id="loginTitle">🎮 Đăng Nhập</h2>
+            <form onsubmit="playerLogin(); return false;">
+                <input type="text" id="playerUsername" placeholder="Tên đăng nhập" autocomplete="username">
+                <input type="password" id="playerPassword" placeholder="Mật khẩu" autocomplete="current-password">
+                <button type="submit">Đăng Nhập</button>
+            </form>
+            <div id="loginError" class="error-msg"></div>
+            
+            <div id="notFoundMessage" style="display:none; color: #f44336; margin-top: 15px;">
+                <p>❌ Người chơi không tồn tại hoặc link không hợp lệ.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="gamePanel" style="display:none;">
+        <div class="video-section-fullscreen">
+            <div id="videoPlaceholder" class="video-placeholder-compact">
+                <div class="casino-marquee-container">
+                    <div class="casino-marquee">
+                        <span class="marquee-text">🎰 CASINO 888 🎰 Hiện đang đổi bàn, mong quý khách vui lòng chờ, xin cảm ơn 🎰 CASINO 888 🎰 Hiện đang đổi bàn, mong quý khách vui lòng chờ, xin cảm ơn 🎰 </span>
+                        <span class="marquee-text">🎰 CASINO 888 🎰 Hiện đang đổi bàn, mong quý khách vui lòng chờ, xin cảm ơn 🎰 CASINO 888 🎰 Hiện đang đổi bàn, mong quý khách vui lòng chờ, xin cảm ơn 🎰 </span>
+                    </div>
+                </div>
+            </div>
+            <div class="top-bar-container" style="position: absolute; top: 10px; left: 4px; right: 4px; display: flex; justify-content: space-between; align-items: center; z-index: 30; gap: 2px;">
+                <!-- 1 & 2. TRỰC TIẾP + NẠP/RÚT (Nhóm cố định) -->
+                <div style="display: flex; align-items: center; gap: 3px; flex-shrink: 0;">
+                    <div id="liveIndicator" class="live-indicator" style="display: none; position: static; top: auto; left: auto; flex-shrink: 0;">
+                        <span class="live-dot"></span>
+                        <span class="live-text">TRỰC TIẾP</span>
+                    </div>
+                    <button id="moneyBtn" onclick="toggleMoneyMenu()" style="background: linear-gradient(135deg, #4CAF50 0%, #F57C00 100%); color: white; border: none; padding: 4px 6px; border-radius: 4px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.4); font-size: 11px; flex-shrink: 0; white-space: nowrap;">Nạp/Rút</button>
+                </div>
+                
+                <!-- 3. NHẬN CƯỢC / NGƯNG CƯỢC (Ở GIỮA) -->
+                <div id="bettingStatusTopRight" style="display: none; flex-grow: 1; text-align: center; min-width: 0;">
+                    <div id="bettingStatus" style="font-size: 12px; color: #4CAF50; font-weight: bold; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.4); white-space: nowrap;">NHẬN CƯỢC</div>
+                </div>
+                
+                <!-- 4. ID SỐ DƯ -->
+                <div class="balance-indicator" style="position: static; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; flex-shrink: 0; font-size: 11px; white-space: nowrap;">
+                    ID : <span id="playerBalance">0</span> 🔄
+                </div>
+            </div>
+            
+            <!-- Icon loa bật/tắt âm thanh - Dưới số dư -->
+            <button id="videoMuteBtn" class="video-mute-btn-below-balance" onclick="toggleVideoMute()">
+                🔇
+            </button>
+            
+            <div id="playerTimerOverlay" class="timer-overlay" style="display: none;">
+                <div class="timer-overlay-message" id="playerOverlayMessage">NHẬN CƯỢC</div>
+                <div class="timer-overlay-countdown" id="playerOverlayCountdown">10</div>
+            </div>
+            <div id="playerTimer" class="player-timer-top-right" style="display: none;">--</div>
+            
+            <div id="lastResult" class="last-result-overlay">
+                <div id="diceResultDisplay" class="dice-result-display" style="display:none;">
+                    <!-- 3 mặt xúc xắc sẽ được tạo động bằng JavaScript -->
+                </div>
+                <span id="resultText"></span>
+            </div>
+            
+            <!-- 6 ô vuông bo tròn nằm dưới màn hình -->
+            <div class="bottom-boxes-container">
+                <div class="bottom-box" id="boxC3" onclick="selectVideoSource('C3')" style="opacity: 0.5; pointer-events: none; cursor: not-allowed;">C3</div>
+                <div class="bottom-box" id="boxC3_1" onclick="selectVideoSource('C3-1')" style="opacity: 0.5; pointer-events: none; cursor: not-allowed;">C3-1</div>
+                <div class="bottom-box">TT</div>
+                <div class="bottom-box" id="boxC5" onclick="selectVideoSource('C5')" style="opacity: 0.5; pointer-events: none; cursor: not-allowed;">C5</div>
+                <div class="bottom-box">C5-1</div>
+                <div class="bottom-box">C6</div>
+            </div>
+        </div>
+
+        <div class="betting-section-main">
+            <div class="taixiu-row">
+                <div class="xiu-box" onclick="selectBetType('Xỉu')">
+                    <div class="bet-label">XỈU</div>
+                    <div class="bet-odds">1:0,97</div>
+                    <div class="bet-amount-display" id="xiuBetAmount" style="display:none;">0</div>
+                </div>
+                
+                <!-- 6 Hình chữ nhật chứa xúc xắc - Giữa 2 nút Tài và Xĩu -->
+                <div class="dice-triple-center-container">
+                    <!-- Bảo Indicator - Hiển thị khi có Bảo Xĩu hoặc Bảo Tài -->
+                    <div id="baoIndicator" class="bao-indicator" style="display:none;">
+                        <div class="bao-dice-container">
+                            <div class="bao-dice" id="baoDice1"></div>
+                            <div class="bao-dice" id="baoDice2"></div>
+                            <div class="bao-dice" id="baoDice3"></div>
+                        </div>
+                        <div class="bao-text" id="baoText">BẢO</div>
+                    </div>
+                    
+                    <!-- Hàng 1: 111, 222, 333 -->
+                    <div class="dice-triple-row">
+                        <div class="dice-triple-box" onclick="selectBetType('triple1')">
+                            <div class="triple-dice-group">
+                                <div class="dice-small dice-1"><span class="dot"></span></div>
+                                <div class="dice-small dice-1"><span class="dot"></span></div>
+                                <div class="dice-small dice-1"><span class="dot"></span></div>
+                            </div>
+                            <div class="triple-odds">1:150</div>
+                            <div class="bet-amount-display" id="triple1BetAmount" style="display:none;">0</div>
+                        </div>
+                        <div class="dice-triple-box" onclick="selectBetType('triple2')">
+                            <div class="triple-dice-group">
+                                <div class="dice-small dice-2">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-2">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-2">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="triple-odds">1:150</div>
+                            <div class="bet-amount-display" id="triple2BetAmount" style="display:none;">0</div>
+                        </div>
+                        <div class="dice-triple-box" onclick="selectBetType('triple3')">
+                            <div class="triple-dice-group">
+                                <div class="dice-small dice-3">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-3">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-3">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="triple-odds">1:150</div>
+                            <div class="bet-amount-display" id="triple3BetAmount" style="display:none;">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hàng 2: 444, 555, 666 -->
+                    <div class="dice-triple-row">
+                        <div class="dice-triple-box" onclick="selectBetType('triple4')">
+                            <div class="triple-dice-group">
+                                <div class="dice-small dice-4">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-4">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-4">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="triple-odds">1:150</div>
+                            <div class="bet-amount-display" id="triple4BetAmount" style="display:none;">0</div>
+                        </div>
+                        <div class="dice-triple-box" onclick="selectBetType('triple5')">
+                            <div class="triple-dice-group">
+                                <div class="dice-small dice-5">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-5">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-5">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="triple-odds">1:150</div>
+                            <div class="bet-amount-display" id="triple5BetAmount" style="display:none;">0</div>
+                        </div>
+                        <div class="dice-triple-box" onclick="selectBetType('triple6')">
+                            <div class="triple-dice-group">
+                                <div class="dice-small dice-6">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-6">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                                <div class="dice-small dice-6">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="triple-odds">1:150</div>
+                            <div class="bet-amount-display" id="triple6BetAmount" style="display:none;">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tai-box" onclick="selectBetType('Tài')">
+                    <div class="bet-label">TÀI</div>
+                    <div class="bet-odds">1:0,97</div>
+                    <div class="bet-amount-display" id="taiBetAmount" style="display:none;">0</div>
+                </div>
+            </div>
+
+            <div class="number-bet-section">
+                <div class="number-grid-with-dice-and-even-odd">
+                    <div class="chan-dice-column">
+                        <div class="chan-box-fixed" onclick="selectBetType('Chẵn')">
+                            <div class="bet-label">CHẴN</div>
+                            <div class="bet-odds">1:0,97</div>
+                            <div class="bet-amount-display" id="chanBetAmount" style="display:none;">0</div>
+                        </div>
+                        <div class="dice-column-left">
+                            <div class="dice-bet-wrapper-left">
+                                <div class="dice-bet-info-left">
+                                    <div class="dice-odds-left" id="dice1BetAmount">1:0,97</div>
+                                </div>
+                                <div class="dice-icon-btn dice-1" onclick="selectBetType('dice1')">
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="dice-bet-wrapper-left">
+                                <div class="dice-bet-info-left">
+                                    <div class="dice-odds-left" id="dice2BetAmount">1:0,97</div>
+                                </div>
+                                <div class="dice-icon-btn dice-2" onclick="selectBetType('dice2')">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="dice-bet-wrapper-left">
+                                <div class="dice-bet-info-left">
+                                    <div class="dice-odds-left" id="dice3BetAmount">1:0,97</div>
+                                </div>
+                                <div class="dice-icon-btn dice-3" onclick="selectBetType('dice3')">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="number-grid-with-dice">
+                        <div class="number-row-tai">
+                            <div class="num-box" onclick="selectBetType('4')">
+                                <p>4</p>
+                                <div class="num-rate">1:30</div>
+                                <div class="bet-amount-display" id="num4BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('5')">
+                                <p>5</p>
+                                <div class="num-rate">1:18</div>
+                                <div class="bet-amount-display" id="num5BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('6')">
+                                <p>6</p>
+                                <div class="num-rate">1:14</div>
+                                <div class="bet-amount-display" id="num6BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('7')">
+                                <p>7</p>
+                                <div class="num-rate">1:12</div>
+                                <div class="bet-amount-display" id="num7BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('8')">
+                                <p>8</p>
+                                <div class="num-rate">1:8</div>
+                                <div class="bet-amount-display" id="num8BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('9')">
+                                <p>9</p>
+                                <div class="num-rate">1:6</div>
+                                <div class="bet-amount-display" id="num9BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('10')">
+                                <p>10</p>
+                                <div class="num-rate">1:6</div>
+                                <div class="bet-amount-display" id="num10BetAmount" style="display:none;">0</div>
+                            </div>
+                        </div>
+                        <div class="number-row-xiu">
+                            <div class="num-box" onclick="selectBetType('11')">
+                                <p>11</p>
+                                <div class="num-rate">1:6</div>
+                                <div class="bet-amount-display" id="num11BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('12')">
+                                <p>12</p>
+                                <div class="num-rate">1:6</div>
+                                <div class="bet-amount-display" id="num12BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('13')">
+                                <p>13</p>
+                                <div class="num-rate">1:8</div>
+                                <div class="bet-amount-display" id="num13BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('14')">
+                                <p>14</p>
+                                <div class="num-rate">1:12</div>
+                                <div class="bet-amount-display" id="num14BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('15')">
+                                <p>15</p>
+                                <div class="num-rate">1:14</div>
+                                <div class="bet-amount-display" id="num15BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('16')">
+                                <p>16</p>
+                                <div class="num-rate">1:18</div>
+                                <div class="bet-amount-display" id="num16BetAmount" style="display:none;">0</div>
+                            </div>
+                            <div class="num-box" onclick="selectBetType('17')">
+                                <p>17</p>
+                                <div class="num-rate">1:30</div>
+                                <div class="bet-amount-display" id="num17BetAmount" style="display:none;">0</div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons-row">
+                            <button class="bet-action-btn" onclick="confirmBet()">ĐẶT CƯỢC</button>
+                            <button class="cancel-action-btn" onclick="handleDecorativeCancelClick()">HỦY CƯỢC</button>
+                        </div>
+                        
+                        <div class="chip-bar">
+                            <div class="chip-row">
+                                <div class="chip chip-10k" id="replaceableChip1" onclick="selectChip(event, 10000)" ondblclick="deselectChip(event)" data-chip-index="1" data-amount="10000"><span>10K</span></div>
+                                <div class="chip chip-50k" id="replaceableChip2" onclick="selectChip(event, 50000)" ondblclick="deselectChip(event)" data-chip-index="2" data-amount="50000"><span>50K</span></div>
+                                <div class="chip chip-100k" id="replaceableChip3" onclick="selectChip(event, 100000)" ondblclick="deselectChip(event)" data-chip-index="3" data-amount="100000"><span>100K</span></div>
+                                <div class="chip chip-500k" id="replaceableChip4" onclick="selectChip(event, 500000)" ondblclick="deselectChip(event)" data-chip-index="4" data-amount="500000"><span>500K</span></div>
+                                <div class="chip chip-1m" id="replaceableChip5" onclick="selectChip(event, 1000000)" ondblclick="deselectChip(event)" data-chip-index="5" data-amount="1000000"><span>1M</span></div>
+                                <div class="chip chip-custom" id="customChipBtn" onclick="showExtraChipsModal()"><span>+</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="le-dice-column">
+                        <div class="le-box-fixed" onclick="selectBetType('Lẻ')">
+                            <div class="bet-label">LẺ</div>
+                            <div class="bet-odds">1:0,97</div>
+                            <div class="bet-amount-display" id="leBetAmount" style="display:none;">0</div>
+                        </div>
+                        <div class="dice-column-right">
+                            <div class="dice-bet-wrapper-right">
+                                <div class="dice-bet-info-right">
+                                    <div class="dice-odds-right" id="dice4BetAmount">1:0,97</div>
+                                </div>
+                                <div class="dice-icon-btn dice-4" onclick="selectBetType('dice4')">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="dice-bet-wrapper-right">
+                                <div class="dice-bet-info-right">
+                                    <div class="dice-odds-right" id="dice5BetAmount">1:0,97</div>
+                                </div>
+                                <div class="dice-icon-btn dice-5" onclick="selectBetType('dice5')">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                            <div class="dice-bet-wrapper-right">
+                                <div class="dice-bet-info-right">
+                                    <div class="dice-odds-right" id="dice6BetAmount">1:0,97</div>
+                                </div>
+                                <div class="dice-icon-btn dice-6" onclick="selectBetType('dice6')">
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                    <span class="dot"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="roadmap-container-bottom">
+                <div class="roadmap-grid" id="roadmapGrid"></div>
+                <div class="roadmap-history-sidebar" id="diceHistorySidebar">
+                </div>
+            </div>
+        </div>
+
+        <button class="info-btn-floating" onclick="toggleInfoPanel()">
+            ℹ️
+        </button>
+        
+        <audio id="customAudioPlayer" style="display:none;"></audio>
+
+        <div id="infoPanel" class="info-panel" style="display:none;">
+            <div class="info-panel-content">
+                <button class="close-info-btn" onclick="toggleInfoPanel()">✕</button>
+                <h3>Thông tin tài khoản</h3>
+                <div class="info-item">
+                    <span>👤 Tên:</span>
+                    <strong id="playerNameInfo"></strong>
+                </div>
+                <div class="info-item">
+                    <span>💰 Số dư:</span>
+                    <strong id="playerBalanceInfo">0</strong>
+                </div>
+                <hr>
+                <button class="info-panel-btn" onclick="showHistory(); toggleInfoPanel();">📜 Lịch sử cược</button>
+                <button class="info-panel-btn settings-btn-clear" onclick="openSettingsPassword(); toggleInfoPanel();">⚙️</button>
+                <button class="info-panel-btn logout-style" onclick="logout()">🚪 Đăng xuất</button>
+            </div>
+        </div>
+
+        <div id="historyModal" class="modal" style="display:none;">
+            <div class="modal-content" style="max-width: 95%; max-height: 90vh; overflow-y: auto; background: #000; color: #fff;">
+                <button onclick="closeHistory()" style="position: absolute; top: 15px; right: 15px; background: #f44336; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold;">✖ Đóng</button>
+                <h3 style="color: #ffd700; text-align: center; margin-bottom: 20px;">📜 Lịch Sử Cược</h3>
+                <div id="playerHistory" class="history-list"></div>
+            </div>
+        </div>
+
+        <div id="extraChipsModal" class="modal" style="display:none;">
+            <div class="modal-content" style="max-width: 400px; background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); padding: 25px; max-height: 90vh; overflow-y: auto;">
+                <h2 style="color: #ffd700; text-align: center; margin-bottom: 15px;">🎰 Chọn Chip Mệnh Giá</h2>
+                
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <p style="color: #fff; text-align: center; margin-bottom: 5px; font-size: 14px; font-weight: bold;">Đã chọn: <span id="selectedChipCount">0</span>/5</p>
+                    <p style="color: #ffd700; text-align: center; margin: 0; font-size: 12px;">Chọn tối đa 5 chip. Sẽ sắp xếp từ nhỏ đến lớn</p>
+                </div>
+                
+                <div class="modal-chip-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px;">
+                    <div class="chip chip-10k chip-modal" onclick="toggleModalChip(10000)" data-amount="10000"><span>10K</span></div>
+                    <div class="chip chip-20k chip-modal" onclick="toggleModalChip(20000)" data-amount="20000"><span>20K</span></div>
+                    <div class="chip chip-30k chip-modal" onclick="toggleModalChip(30000)" data-amount="30000"><span>30K</span></div>
+                    <div class="chip chip-50k chip-modal" onclick="toggleModalChip(50000)" data-amount="50000"><span>50K</span></div>
+                    <div class="chip chip-100k chip-modal" onclick="toggleModalChip(100000)" data-amount="100000"><span>100K</span></div>
+                    <div class="chip chip-200k chip-modal" onclick="toggleModalChip(200000)" data-amount="200000"><span>200K</span></div>
+                    <div class="chip chip-500k chip-modal" onclick="toggleModalChip(500000)" data-amount="500000"><span>500K</span></div>
+                    <div class="chip chip-1m chip-modal" onclick="toggleModalChip(1000000)" data-amount="1000000"><span>1M</span></div>
+                    <div class="chip chip-2m chip-modal" onclick="toggleModalChip(2000000)" data-amount="2000000"><span>2M</span></div>
+                    <div class="chip chip-3m chip-modal" onclick="toggleModalChip(3000000)" data-amount="3000000"><span>3M</span></div>
+                    <div class="chip chip-4m chip-modal" onclick="toggleModalChip(4000000)" data-amount="4000000"><span>4M</span></div>
+                    <div class="chip chip-5m chip-modal" onclick="toggleModalChip(5000000)" data-amount="5000000"><span>5M</span></div>
+                    <div class="chip chip-10m chip-modal" onclick="toggleModalChip(10000000)" data-amount="10000000"><span>10M</span></div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <button onclick="confirmModalChipSelection()" style="background: #4CAF50; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.3);">✓ Xác nhận</button>
+                    <button onclick="closeExtraChipsModal()" style="background: #f44336; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.3);">✕ Hủy</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="settingsPasswordModal" class="modal" style="display:none;">
+            <div class="modal-content" style="max-width: 350px;">
+                <h2 style="color: #667eea; margin-bottom: 20px;">🔒 Cài đặt</h2>
+                <input type="password" id="settingsPassword" placeholder="Nhập mật khẩu" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 16px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button onclick="checkSettingsPassword()" style="background: #4CAF50; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">✓ Xác nhận</button>
+                    <button onclick="closeSettingsPassword()" style="background: #f44336; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">✕ Hủy</button>
+                </div>
+                <div id="passwordError" style="color: #f44336; margin-top: 10px; font-size: 14px; display: none;">Mật khẩu không đúng!</div>
+            </div>
+        </div>
+
+        <div id="settingsModal" class="modal" style="display:none;">
+            <div class="modal-content" style="max-width: 400px;">
+                <h2 style="color: #667eea; margin-bottom: 20px;">⚙️ Cài đặt âm thanh</h2>
+                <div style="background: #f5f5f5; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <span style="color: #333; font-weight: bold;">🔊 Âm thanh video:</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="audioToggle" onchange="toggleAudioSetting()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div style="color: #666; font-size: 13px; margin-bottom: 15px;">
+                        Bật để tự động phát âm thanh khi mở trang
+                    </div>
+                    <hr style="border: none; border-top: 1px solid #ddd; margin: 15px 0;">
+                    <div style="margin-top: 15px;">
+                        <label style="color: #333; font-weight: bold; display: block; margin-bottom: 10px;">🎵 Tải file âm thanh:</label>
+                        <input type="file" id="audioFileInput" accept="audio/*" style="width: 100%; padding: 10px; border: 2px dashed #667eea; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">
+                        <div id="audioFileName" style="color: #4CAF50; font-size: 13px; margin-top: 8px; display: none;"></div>
+                    </div>
+                </div>
+                <button onclick="closeSettings()" style="width: 100%; background: #667eea; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">Đóng</button>
+            </div>
+        </div>
+
+        <div id="walletModal" class="modal" style="display:none;">
+            <div class="modal-content" style="max-width: 500px; background: linear-gradient(to bottom, #1a237e, #0d47a1); color: #fff; border-radius: 15px; padding: 25px;">
+                <button onclick="closeWalletModal()" style="position: absolute; top: 15px; right: 15px; background: #f44336; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold;">✖</button>
+                <h2 style="color: #ffd700; text-align: center; margin-bottom: 25px;">💰 Ví Tiền</h2>
+                
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+                    <div style="font-size: 14px; color: #ccc; margin-bottom: 5px;">Số dư hiện tại</div>
+                    <div id="walletBalance" style="font-size: 28px; font-weight: bold; color: #ffd700;">0 VNĐ</div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <button onclick="showDepositForm()" style="background: #4CAF50; color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.3);">
+                        💵 Nạp Tiền
+                    </button>
+                    <button onclick="showWithdrawForm()" style="background: #f44336; color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.3);">
+                        💸 Rút Tiền
+                    </button>
+                </div>
+
+                <div id="walletFormContainer" style="display: none;">
+                    <div id="depositForm" style="display: none;">
+                        <h3 style="color: #4CAF50; margin-bottom: 15px;">💵 Nạp Tiền</h3>
+                        <input type="number" id="depositAmount" placeholder="Nhập số tiền cần nạp" style="width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: #fff; font-size: 16px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button onclick="confirmDeposit()" style="background: #4CAF50; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">✓ Xác nhận</button>
+                            <button onclick="hideWalletForms()" style="background: #666; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">✕ Hủy</button>
+                        </div>
+                    </div>
+
+                    <div id="withdrawForm" style="display: none;">
+                        <h3 style="color: #f44336; margin-bottom: 15px;">💸 Rút Tiền</h3>
+                        <input type="number" id="withdrawAmount" placeholder="Nhập số tiền cần rút" style="width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: #fff; font-size: 16px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button onclick="confirmWithdraw()" style="background: #f44336; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">✓ Xác nhận</button>
+                            <button onclick="hideWalletForms()" style="background: #666; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">✕ Hủy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js?v=17&t=20251124"></script>
+</body>
+</html>

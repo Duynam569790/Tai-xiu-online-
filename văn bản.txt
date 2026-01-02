@@ -1,0 +1,12 @@
+project/
+├── server.js                 # Server chính
+├── package.json              
+├── db.json                   # Database
+├── public/                   # File tĩnh phía client
+│   ├── css/                 # CSS files
+│   ├── js/                  # JavaScript client files  
+│   ├── images/              # Hình ảnh
+│   └── *.html               # HTML pages
+├── uploads/                  
+├── videos/                   
+└── backups/

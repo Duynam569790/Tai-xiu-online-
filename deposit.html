@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Nạp Tiền - Casino 888</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+        .deposit-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            padding-top: 60px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(244, 67, 54, 0.4);
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        .close-btn:hover {
+            transform: scale(1.1);
+            background: #d32f2f;
+        }
+        .close-btn:active {
+            transform: scale(0.95);
+        }
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header-section h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .header-section p {
+            color: #666;
+            font-size: 14px;
+        }
+        .qr-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .qr-section img {
+            max-width: 280px;
+            width: 100%;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .info-box {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .info-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .info-label {
+            color: #666;
+            font-size: 14px;
+        }
+        .info-value {
+            color: #333;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .notice-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .notice-box p {
+            margin: 0;
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+        }
+        .player-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .player-info .player-id {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="deposit-container">
+        <button onclick="goBack()" class="close-btn" title="Đóng">×</button>
+        <div class="header-section">
+            <h1>💵 Nạp Tiền</h1>
+            <p>Quét mã QR hoặc chuyển khoản theo thông tin bên dưới</p>
+        </div>
+
+        <div class="player-info" id="playerInfo" style="display: none;">
+            <div style="font-size: 14px; opacity: 0.9;">MÃ NGƯỜI CHƠI CỦA BẠN</div>
+            <div class="player-id" id="displayPlayerId">---</div>
+        </div>
+
+        <div class="qr-section" id="qrSection" style="display: none;">
+            <img id="qrImage" src="" alt="QR Code">
+        </div>
+
+        <div class="info-box" id="bankInfo" style="display: none;">
+            <div class="info-row">
+                <span class="info-label">Ngân hàng:</span>
+                <span class="info-value" id="bankName">---</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Số tài khoản:</span>
+                <span class="info-value" id="accountNumber">---</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Chủ tài khoản:</span>
+                <span class="info-value" id="accountName">---</span>
+            </div>
+        </div>
+
+        <div class="notice-box" id="noticeBox" style="display: none;">
+            <p id="noticeText"></p>
+        </div>
+
+        <form onsubmit="submitDepositRequest(); return false;">
+            <div class="form-group">
+                <label>Số tiền nạp (VND):</label>
+                <input type="number" id="depositAmount" placeholder="Nhập số tiền muốn nạp" required min="10000" step="1000">
+            </div>
+            
+            <div class="form-group">
+                <label>Nội dung chuyển khoản:</label>
+                <input type="text" id="transferNote" placeholder="VD: P001 NAP 500K" required>
+            </div>
+
+            <button type="submit" class="btn-submit">📤 Gửi Yêu Cầu Nạp Tiền</button>
+        </form>
+    </div>
+
+    <script src="deposit.js"></script>
+</body>
+</html>

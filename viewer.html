@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Xem Trực Tiếp - Game Tài Xỉu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0;
+            padding: 0;
+        }
+
+        .video-box {
+            position: relative;
+            width: 100vw;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .video-box:first-of-type {
+            height: 65vh;
+            min-height: 65vh;
+            border-top: 3px solid rgba(255, 215, 0, 0.8);
+            border-bottom: 3px solid rgba(255, 215, 0, 0.8);
+            border-left: none;
+            border-right: none;
+            border-radius: 0;
+            width: 100vw;
+            margin-left: 0;
+            margin-right: 0;
+            margin-top: 20mm;
+        }
+        
+        .video-box:last-of-type {
+            height: 30vh;
+            min-height: 30vh;
+            margin-top: 5px;
+            margin-bottom: 17mm;
+            border-top: 3px solid rgba(255, 215, 0, 0.8);
+            border-bottom: 3px solid rgba(255, 215, 0, 0.8);
+            border-left: none;
+            border-right: none;
+            border-radius: 0;
+        }
+
+        .preview-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 150px;
+            height: 100px;
+            background: transparent;
+            border: 2px solid rgba(255, 215, 0, 0.6);
+            border-radius: 8px;
+            overflow: hidden;
+            z-index: 500;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden !important;
+            clip-path: inset(0);
+        }
+        
+        .video-wrapper img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            object-fit: cover;
+            image-rendering: auto;
+            image-rendering: -webkit-optimize-contrast;
+            will-change: contents;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: translate(-50%, -50%) translateZ(0);
+            -webkit-transform: translate(-50%, -50%) translateZ(0);
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 5;
+        }
+
+        .preview-label {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        #viewerVideo, #previewVideo {
+            cursor: grab;
+            transform-origin: center center;
+            will-change: contents;
+            pointer-events: auto;
+        }
+
+        #viewerVideo.dragging, #previewVideo.dragging {
+            cursor: grabbing;
+        }
+
+        #videoPlaceholder, #previewPlaceholder {
+            z-index: 1;
+            color: white;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .live-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .audio-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .audio-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .audio-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .audio-btn:active {
+            transform: scale(0.95);
+        }
+
+        .connection-status {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+
+        .status-connected {
+            color: #4ade80;
+        }
+
+        .status-disconnected {
+            color: #f87171;
+        }
+
+        .blinking-dots {
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .audio-enable-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .audio-enable-btn-big {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 30px 60px;
+            border-radius: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s;
+        }
+
+        .audio-enable-btn-big:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .audio-enable-btn-big:active {
+            transform: scale(0.95);
+        }
+
+        .zoom-controls {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .zoom-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .zoom-btn:active {
+            transform: scale(0.95);
+        }
+
+        .video-timer {
+            position: fixed;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(145deg, rgba(0, 0, 0, 0.95), rgba(20, 20, 20, 0.9));
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-size: 28px;
+            font-weight: bold;
+            z-index: 1001;
+            min-width: 120px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.8);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 4px;
+            transition: none;
+        }
+
+        .video-timer.glow {
+            animation: timerGlow 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes timerGlow {
+            0% {
+                color: #fff;
+                font-size: 28px;
+                text-shadow: 0 0 15px rgba(255, 255, 255, 1);
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.7), 0 0 35px rgba(255, 215, 0, 0.5);
+                transform: translateX(-50%) scale(1);
+                border-color: rgba(255, 215, 0, 0.7);
+            }
+            25% {
+                color: #ffeb3b;
+                font-size: 32px;
+                text-shadow: 
+                    0 0 25px rgba(255, 215, 0, 1), 
+                    0 0 40px rgba(255, 255, 255, 1),
+                    0 0 50px rgba(255, 215, 0, 0.8);
+                box-shadow: 
+                    0 0 30px rgba(255, 215, 0, 1), 
+                    0 0 50px rgba(255, 215, 0, 0.9),
+                    0 0 70px rgba(255, 255, 255, 0.6);
+                transform: translateX(-50%) scale(1.25);
+                border-color: rgba(255, 215, 0, 1);
+                background: linear-gradient(145deg, rgba(50, 40, 0, 0.95), rgba(40, 30, 0, 0.9));
+            }
+            50% {
+                color: #ffd700;
+                font-size: 34px;
+                text-shadow: 
+                    0 0 30px rgba(255, 215, 0, 1), 
+                    0 0 45px rgba(255, 255, 255, 1),
+                    0 0 60px rgba(255, 215, 0, 1);
+                box-shadow: 
+                    0 0 40px rgba(255, 215, 0, 1), 
+                    0 0 60px rgba(255, 215, 0, 1),
+                    0 0 90px rgba(255, 255, 255, 0.7);
+                transform: translateX(-50%) scale(1.3);
+                border-color: rgba(255, 255, 0, 1);
+                background: linear-gradient(145deg, rgba(60, 50, 0, 0.95), rgba(50, 40, 0, 0.9));
+            }
+            75% {
+                color: #ffeb3b;
+                font-size: 30px;
+                text-shadow: 
+                    0 0 20px rgba(255, 215, 0, 1), 
+                    0 0 35px rgba(255, 255, 255, 0.9);
+                box-shadow: 
+                    0 0 25px rgba(255, 215, 0, 0.9), 
+                    0 0 45px rgba(255, 215, 0, 0.7);
+                transform: translateX(-50%) scale(1.15);
+                border-color: rgba(255, 215, 0, 0.8);
+            }
+            100% {
+                color: #fff;
+                font-size: 28px;
+                text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.8);
+                transform: translateX(-50%) scale(1);
+                border-color: rgba(255, 255, 255, 0.5);
+            }
+        }
+
+        .video-timer.paused {
+            color: #ff6b6b;
+            border-color: rgba(255, 107, 107, 0.7);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: translateX(-50%) scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: translateX(-50%) scale(0.98);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <!-- CAMERA trực tiếp -->
+        <div class="video-box">
+            <div class="video-label">📹 CAMERA TRỰC TIẾP</div>
+            <div class="video-wrapper">
+                <div id="cameraPlaceholder" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; overflow: hidden;">
+                    <div class="casino-marquee-container">
+                        <div class="casino-marquee">
+                            <span class="marquee-text">🎰 CASINO 888 🎰 Hiện đang đổi bàn, mong quý khách vui lòng chờ, xin cảm ơn 🎰 CASINO 888 🎰 Hiện đang đổi bàn, mong quý khách vui lòng chờ, xin cảm ơn 🎰 </span>
+                            <span class="marquee-text">🎰 CASINO 888 🎰 Hiện đang đổi bàn, mong quý khách vui lòng chờ, xin cảm ơn 🎰 CASINO 888 🎰 Hiện đang đổi bàn, mong quý khách vui lòng chờ, xin cảm ơn 🎰 </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIDEO FILE phát -->
+        <div class="video-box">
+            <div class="video-label preview-label">🎬 VIDEO FILE</div>
+            <div class="video-wrapper">
+                <div id="videoPlaceholder" style="color: white; text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                    <p>🎬 Chờ video file<span class="blinking-dots">...</span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="live-indicator" id="liveIndicator" style="display:none;">
+            🔴 TRỰC TIẾP
+        </div>
+
+        <div class="video-timer" id="videoTimer">00:00</div>
+        
+        <div class="audio-controls">
+        </div>
+
+        <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomIn()" title="Phóng to">+</button>
+            <button class="zoom-btn" onclick="zoomOut()" title="Thu nhỏ">−</button>
+            <button class="zoom-btn" onclick="resetZoom()" title="Đặt lại">⊙</button>
+        </div>
+        
+        <div class="connection-status">
+            <span id="connectionStatus" class="status-disconnected">⚫ Đang kết nối...</span>
+        </div>
+    </div>
+
+        <button class="audio-enable-btn-big" onclick="enableAudioBig()">
+            🔊 BẬT ÂM THANH
+        </button>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="viewer.js?v=400"></script>
+    <script>
+        // Zoom and pan functionality
+        let currentZoom = 1;
+        let isDragging = false;
+        let startX, startY;
+        let translateX = 0, translateY = 0;
+        let currentVideo = null;
+        
+        // Lưu kích thước ban đầu của video (khi zoom = 1)
+        const videoBaseSizes = new Map();
+
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom + 0.5, 5);
+            applyTransform();
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom - 0.5, 1);
+            if (currentZoom === 1) {
+                translateX = 0;
+                translateY = 0;
+            }
+            applyTransform();
+        }
+
+        function resetZoom() {
+            currentZoom = 1;
+            translateX = 0;
+            translateY = 0;
+            applyTransform();
+        }
+
+        function captureVideoBaseSize(video) {
+            if (video && video.parentElement && !videoBaseSizes.has(video.id)) {
+                // Tạm thời disable transition để đo chính xác
+                const oldTransition = video.style.transition;
+                const oldTransform = video.style.transform;
+                
+                video.style.transition = 'none';
+                video.style.transform = 'translate(-50%, -50%) scale(1)';
+                
+                // Dùng requestAnimationFrame để đảm bảo DOM đã update
+                requestAnimationFrame(() => {
+                    const rect = video.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) {
+                        videoBaseSizes.set(video.id, {
+                            width: rect.width,
+                            height: rect.height
+                        });
+                    }
+                    
+                    // Restore transition và transform
+                    video.style.transition = oldTransition;
+                    // Gọi lại applyTransform để apply zoom hiện tại với kích thước đã cache
+                    applyTransform();
+                });
+            }
+        }
+        
+        function applyTransform() {
+            const videos = [document.getElementById('cameraCanvas'), document.getElementById('videoCanvas')];
+            videos.forEach(video => {
+                if (video && video.parentElement && video.style.display !== 'none') {
+                    const container = video.parentElement;
+                    const containerRect = container.getBoundingClientRect();
+                    
+                    // Lấy kích thước gốc đã lưu, hoặc capture nếu chưa có
+                    let baseSize = videoBaseSizes.get(video.id);
+                    if (!baseSize) {
+                        captureVideoBaseSize(video);
+                        // Dùng container size tạm thời
+                        baseSize = { width: containerRect.width, height: containerRect.height };
+                    }
+                    
+                    const videoWidth = baseSize.width;
+                    const videoHeight = baseSize.height;
+                    
+                    // Khi zoom, phần video mở rộng ra = (size * zoom - size) / 2
+                    const maxTranslateX = Math.max(0, (videoWidth * currentZoom - containerRect.width) / 2);
+                    const maxTranslateY = Math.max(0, (videoHeight * currentZoom - containerRect.height) / 2);
+                    
+                    // Clamp translateX và translateY trong giới hạn
+                    const clampedX = Math.max(-maxTranslateX, Math.min(maxTranslateX, translateX));
+                    const clampedY = Math.max(-maxTranslateY, Math.min(maxTranslateY, translateY));
+                    
+                    // Cập nhật lại giá trị để không bị lệch khi release
+                    translateX = clampedX;
+                    translateY = clampedY;
+                    
+                    // Chia cho currentZoom vì translate chạy trước scale (bị nhân với zoom)
+                    const adjustedX = clampedX / currentZoom;
+                    const adjustedY = clampedY / currentZoom;
+                    
+                    video.style.transform = `translate(calc(-50% + ${adjustedX}px), calc(-50% + ${adjustedY}px)) scale(${currentZoom})`;
+                }
+            });
+        }
+
+        // Touch and mouse events for dragging
+        function initDragEvents() {
+            setTimeout(() => {
+                const videos = [document.getElementById('cameraCanvas'), document.getElementById('videoCanvas')];
+                
+                videos.forEach(video => {
+                    if (!video) return;
+                // Mouse events
+                video.addEventListener('mousedown', handleDragStart);
+                video.addEventListener('mousemove', handleDragMove);
+                video.addEventListener('mouseup', handleDragEnd);
+                video.addEventListener('mouseleave', handleDragEnd);
+
+                // Touch events
+                    video.addEventListener('touchstart', handleTouchStart);
+                    video.addEventListener('touchmove', handleTouchMove);
+                    video.addEventListener('touchend', handleDragEnd);
+                });
+            }, 1000);
+        }
+
+        function handleDragStart(e) {
+            if (currentZoom <= 1) return;
+            isDragging = true;
+            currentVideo = e.target;
+            currentVideo.classList.add('dragging');
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+            e.preventDefault();
+        }
+
+        function handleTouchStart(e) {
+            if (currentZoom <= 1) return;
+            isDragging = true;
+            currentVideo = e.target;
+            currentVideo.classList.add('dragging');
+            const touch = e.touches[0];
+            startX = touch.clientX - translateX;
+            startY = touch.clientY - translateY;
+            e.preventDefault();
+        }
+
+        function handleDragMove(e) {
+            if (!isDragging || currentZoom <= 1) return;
+            e.preventDefault();
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            applyTransform();
+        }
+
+        function handleTouchMove(e) {
+            if (!isDragging || currentZoom <= 1) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            translateX = touch.clientX - startX;
+            translateY = touch.clientY - startY;
+            applyTransform();
+        }
+
+        function handleDragEnd() {
+            if (isDragging && currentVideo) {
+                currentVideo.classList.remove('dragging');
+            }
+            isDragging = false;
+            currentVideo = null;
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            initDragEvents();
+            // Căn giữa video ngay khi load
+            setTimeout(() => {
+                applyTransform();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

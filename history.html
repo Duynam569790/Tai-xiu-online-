@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch Sử Cược - Người Chơi</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #000000;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 10px;
+    }
+
+    #login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .login-box {
+      background: rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .login-box h2 {
+      color: #ffd700;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .error-msg {
+      color: #f44336;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    #main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+    }
+
+    .header-controls button {
+      padding: 10px 20px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    h2 {
+      text-align: center;
+      color: #ffd700;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    #history-content {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="login-container">
+    <div class="login-box">
+      <h2>🔐 Đăng Nhập</h2>
+      <form id="login-form">
+        <input type="text" id="username" placeholder="Tên đăng nhập" required autocomplete="username">
+        <input type="password" id="password" placeholder="Mật khẩu" required autocomplete="current-password">
+        <button type="submit">Đăng Nhập</button>
+      </form>
+      <div id="login-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <div id="main-container" style="display: none;">
+    <div class="header-controls">
+      <h3 style="color: #ffd700; margin: 0;">📜 LỊCH SỬ CƯỢC CỦA TÔI</h3>
+      <div style="display: flex; gap: 10px;">
+        <button id="logout-btn">🚪 Đăng xuất</button>
+      </div>
+    </div>
+
+    <div id="history-content"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="history-script.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Quản Trị Game - Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="login-logo-container">
+                <img src="icon_from_uploaded_optimized_512x512.png" alt="Logo" class="login-logo">
+            </div>
+            <h2>🔐 Đăng Nhập Admin</h2>
+            <form onsubmit="adminLogin(); return false;">
+                <input type="text" id="adminUsername" placeholder="Tên đăng nhập" value="tanminh" autocomplete="username">
+                <input type="password" id="adminPassword" placeholder="Mật khẩu" value="minh8765" autocomplete="current-password">
+                <button type="submit">Đăng Nhập</button>
+            </form>
+            <div id="loginError" class="error-msg"></div>
+        </div>
+    </div>
+
+    <div id="editPlayerModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h2>✏️ Chỉnh Sửa Người Chơi</h2>
+            <form onsubmit="updatePlayer(); return false;">
+                <input type="hidden" id="editPlayerId">
+                <input type="text" id="editPlayerUsername" placeholder="Tên đăng nhập" autocomplete="off">
+                <input type="text" id="editPlayerPassword" placeholder="Mật khẩu mới" autocomplete="new-password">
+                <input type="number" id="editPlayerBalance" placeholder="Số dư">
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button type="submit" style="flex: 1;">💾 Lưu</button>
+                    <button type="button" onclick="closeEditModal()" style="flex: 1; background: #666;">❌ Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="playerHistoryModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 95%; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="playerHistoryTitle">📜 Lịch Sử Cược</h2>
+                <button onclick="closePlayerHistory()" style="background: #f44336; padding: 10px 20px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 16px;">✖ Đóng</button>
+            </div>
+            <div id="playerHistoryContent"></div>
+        </div>
+    </div>
+
+    <!-- Timeline Dice Modal -->
+    <div id="timelineDiceModal" class="modal" style="display:none; align-items: flex-start; padding-top: 10px; overflow-y: auto;">
+        <div class="modal-content" style="max-width: 400px; width: 95%; margin: 0 auto; padding: 15px;">
+            <h2 style="text-align: center; color: #FF9800; margin-bottom: 5px; font-size: 18px;">🎲 Chọn Kết Quả</h2>
+            <p style="text-align: center; color: #666; font-size: 11px; margin-bottom: 10px;">Chọn 3 viên xúc xắc để công bố</p>
+            
+            <div style="margin-bottom: 8px;">
+                <div style="color: #333; font-size: 11px; font-weight: bold; margin-bottom: 3px;">Xúc Xắc 1:</div>
+                <div id="timelineDiceRow1" style="display: flex; gap: 5px; justify-content: center;">
+                    <div class="dice-icon-btn dice-1" onclick="selectTimelineDice(1, 1)" style="width:25px; height:25px;"><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-2" onclick="selectTimelineDice(1, 2)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-3" onclick="selectTimelineDice(1, 3)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-4" onclick="selectTimelineDice(1, 4)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-5" onclick="selectTimelineDice(1, 5)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-6" onclick="selectTimelineDice(1, 6)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 8px;">
+                <div style="color: #333; font-size: 11px; font-weight: bold; margin-bottom: 3px;">Xúc Xắc 2:</div>
+                <div id="timelineDiceRow2" style="display: flex; gap: 5px; justify-content: center;">
+                    <div class="dice-icon-btn dice-1" onclick="selectTimelineDice(2, 1)" style="width:25px; height:25px;"><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-2" onclick="selectTimelineDice(2, 2)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-3" onclick="selectTimelineDice(2, 3)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-4" onclick="selectTimelineDice(2, 4)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-5" onclick="selectTimelineDice(2, 5)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-6" onclick="selectTimelineDice(2, 6)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 8px;">
+                <div style="color: #333; font-size: 11px; font-weight: bold; margin-bottom: 3px;">Xúc Xắc 3:</div>
+                <div id="timelineDiceRow3" style="display: flex; gap: 5px; justify-content: center;">
+                    <div class="dice-icon-btn dice-1" onclick="selectTimelineDice(3, 1)" style="width:25px; height:25px;"><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-2" onclick="selectTimelineDice(3, 2)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-3" onclick="selectTimelineDice(3, 3)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-4" onclick="selectTimelineDice(3, 4)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-5" onclick="selectTimelineDice(3, 5)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    <div class="dice-icon-btn dice-6" onclick="selectTimelineDice(3, 6)" style="width:25px; height:25px;"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                </div>
+            </div>
+            
+            <div id="timelineDiceResult" style="background: rgba(255,152,0,0.1); padding: 8px; border-radius: 8px; text-align: center; margin-bottom: 8px; border: 2px solid #FF9800; display: none;">
+                <div style="color: #FF9800; font-size: 14px; font-weight: bold;">Kết Quả</div>
+                <div id="timelineDiceResultText" style="color: #333; font-size: 12px; margin-top: 4px;"></div>
+            </div>
+            
+            <div style="background: rgba(255,87,34,0.1); padding: 8px; border-radius: 8px; border: 2px solid #FF5722; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                    <span style="font-size: 12px; color: #333; font-weight: bold;">⏱️ Ngưng cửa:</span>
+                    <span id="modalDelayDisplay" style="font-size: 13px; color: #FF5722; font-weight: 900;">5s</span>
+                </div>
+                <input type="range" id="modalAutoCloseDelaySlider" min="0" max="10" value="5" step="1" style="width: 100%; height: 6px; cursor: pointer; accent-color: #FF5722;" oninput="syncModalDelay(this.value)">
+                <div style="display: flex; justify-content: space-between; margin-top: 3px;">
+                    <span style="font-size: 9px; color: #666;">0s</span>
+                    <span style="font-size: 9px; color: #666;">10s</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 5px;">
+                <button onclick="confirmTimelineDice()" style="background: #4CAF50; padding: 10px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 13px; font-weight: bold;">✅ Xác Nhận</button>
+                <button onclick="closeTimelineDiceModal()" style="background: #f44336; padding: 10px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 13px; font-weight: bold;">❌ Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="playerManagementModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 95%; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>👥 Quản Lý Người Chơi</h2>
+                <button onclick="closePlayerManagement()" style="background: #f44336; padding: 10px 20px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 16px;">✖ Đóng</button>
+            </div>
+            
+            <div class="create-player-section">
+                <h3>Tạo Người Chơi Mới (Trang Riêng)</h3>
+                <form onsubmit="createSpecialPlayer(); return false;">
+                    <input type="text" id="newSpecialPlayerName" placeholder="Tên trang (vd: nguoi1, nguoi2...)" autocomplete="off" required>
+                    <input type="password" id="newSpecialPlayerPassword" placeholder="Mật khẩu" autocomplete="new-password" required>
+                    <input type="number" id="newSpecialPlayerBalance" placeholder="Số dư ban đầu" value="10000000" required>
+                    <button type="submit">✨ Tạo Người Chơi Trang Riêng</button>
+                </form>
+                <p style="color: #666; font-size: 12px; margin-top: 10px;">💡 Mỗi người chơi sẽ có trang riêng như /nguoi1, /nguoi2...</p>
+            </div>
+            
+            <div class="create-player-section" style="margin-top: 20px; border-top: 2px solid #ddd; padding-top: 20px;">
+                <h3>Tạo Người Chơi Thường</h3>
+                <form onsubmit="createPlayer(); return false;">
+                    <input type="text" id="newPlayerNickname" placeholder="Tên người chơi (nickname)" autocomplete="off" required>
+                    <input type="password" id="newPlayerPassword" placeholder="Mật khẩu cho người chơi" autocomplete="new-password" required>
+                    <input type="number" id="newPlayerBalance" placeholder="Số dư ban đầu" value="1000000" required>
+                    <button type="submit">✨ Tạo Người Chơi</button>
+                </form>
+                <p style="color: #666; font-size: 12px; margin-top: 10px;">💡 ID người chơi (P001, P002...) sẽ được tự động tạo</p>
+            </div>
+
+            <h3>Danh Sách Người Chơi</h3>
+            <div id="playersListModal"></div>
+        </div>
+    </div>
+
+    <div id="videoTimelineManagerModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 600px; max-height: 90vh; overflow-y: auto; overflow-x: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #2196F3;">📹 Danh Sách Sự Kiện Video</h2>
+                <button onclick="closeVideoTimelineManager()" style="background: #f44336; padding: 10px 20px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 16px;">✖ Đóng</button>
+            </div>
+            
+            <div style="background: rgba(33, 150, 243, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 2px solid #2196F3;">
+                <p style="color: #333; font-size: 13px; margin: 0;">
+                    💡 <strong>Timeline đã lưu</strong> cho video hiện tại. Mỗi video có thể có nhiều timeline khác nhau.
+                </p>
+            </div>
+            
+            <input type="file" id="timelineImportInput" accept=".json" style="display: none;" onchange="importTimelineFromFile(event)">
+            <div style="margin-bottom: 15px;">
+                <button onclick="document.getElementById('timelineImportInput').click()" style="width: 100%; background: #4CAF50; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">📂 Khôi Phục Timeline Từ File</button>
+            </div>
+            
+            <div id="videoTimelineListContainer" style="min-height: 200px;">
+                <div id="videoTimelineList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="paymentManagementModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 95%; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>💰 Quản Lý Nạp Tiền / Rút Tiền</h2>
+                <button onclick="closePaymentManagement()" style="background: #f44336; padding: 10px 20px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 16px;">✖ Đóng</button>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px;">
+                    <button onclick="switchPaymentTab('config')" id="paymentTabConfig" style="flex: 1; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; background: #4CAF50; color: white;">⚙️ Cấu Hình</button>
+                    <button onclick="switchPaymentTab('deposits')" id="paymentTabDeposits" style="flex: 1; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; background: #666; color: white;">💵 Yêu Cầu Nạp Tiền</button>
+                    <button onclick="switchPaymentTab('withdraws')" id="paymentTabWithdraws" style="flex: 1; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; background: #666; color: white;">💸 Yêu Cầu Rút Tiền</button>
+                </div>
+                
+                <div id="paymentConfigTab" style="display: block;">
+                    <h3 style="color: #4CAF50; margin-bottom: 15px;">💵 Cấu Hình Nạp Tiền</h3>
+                    <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Tên Ngân Hàng:</label>
+                            <input type="text" id="depositBankName" placeholder="VD: Vietcombank" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Số Tài Khoản:</label>
+                            <input type="text" id="depositAccountNumber" placeholder="VD: 1234567890" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Tên Chủ Tài Khoản:</label>
+                            <input type="text" id="depositAccountName" placeholder="VD: NGUYEN VAN A" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">📷 Hình Ảnh QR Code:</label>
+                            <input type="file" id="depositQRCodeFile" accept="image/*" onchange="previewQRCode(this)" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; background: white;">
+                            <input type="hidden" id="depositQRCode">
+                            <div id="qrPreview" style="margin-top: 10px; display: none;">
+                                <p style="color: #4CAF50; font-size: 13px; font-weight: bold; margin-bottom: 5px;">✅ Xem trước QR Code:</p>
+                                <img id="qrPreviewImg" style="max-width: 300px; max-height: 300px; border: 2px solid #4CAF50; border-radius: 8px; display: block;">
+                            </div>
+                            <p style="color: #666; font-size: 12px; margin-top: 5px;">💡 Chọn ảnh QR code từ máy tính của bạn (PNG, JPG, JPEG)</p>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Thông Báo Nạp Tiền:</label>
+                            <textarea id="depositNotice" rows="3" placeholder="VD: Vui lòng chuyển khoản với nội dung: MÃ NGƯỜI CHƠI" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; resize: vertical;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <h3 style="color: #FF9800; margin-bottom: 15px;">💸 Cấu Hình Rút Tiền</h3>
+                    <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">Thông Báo Rút Tiền:</label>
+                            <textarea id="withdrawNotice" rows="3" placeholder="VD: Yêu cầu rút tiền sẽ được xử lý trong vòng 24 giờ" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; resize: vertical;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button onclick="savePaymentConfig()" style="width: 100%; background: #4CAF50; padding: 15px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 16px; font-weight: bold;">💾 Lưu Cấu Hình</button>
+                </div>
+                
+                <div id="paymentDepositsTab" style="display: none;">
+                    <h3 style="color: #4CAF50; margin-bottom: 15px;">💵 Danh Sách Yêu Cầu Nạp Tiền</h3>
+                    <div id="depositRequestsList"></div>
+                </div>
+                
+                <div id="paymentWithdrawsTab" style="display: none;">
+                    <h3 style="color: #FF9800; margin-bottom: 15px;">💸 Danh Sách Yêu Cầu Rút Tiền</h3>
+                    <div id="withdrawRequestsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+        <div class="header" style="display: none;">
+            <div class="header-actions">
+                <button onclick="window.open('/player', '_blank')" style="margin-right: 10px; background: #4CAF50;">🎮 Mở Trang Người Chơi</button>
+                <span id="adminName"></span>
+                <button onclick="logout()">Đăng xuất</button>
+            </div>
+        </div>
+
+        <button id="settingsGearBtn" onclick="toggleControlPanel()" style="position: fixed; top: 10px; right: 10px; width: 35px; height: 35px; border-radius: 50%; background: transparent; color: transparent; border: none; font-size: 18px; cursor: pointer; z-index: 999; box-shadow: none; display: flex; align-items: center; justify-content: center; padding: 0; opacity: 0;">⚙️</button>
+
+        <div class="camera-section" style="position: relative;">
+            <video id="adminCamera" autoplay playsinline muted crossorigin="anonymous"></video>
+            <video id="adminVideo" autoplay playsinline loop crossorigin="anonymous" style="display: none;"></video>
+            <video id="adminVideoPreview" autoplay playsinline loop crossorigin="anonymous" style="display: none;"></video>
+            
+            <div id="liveVideoTimeDisplay" style="display: none; position: absolute; top: 6px; left: 10px; background: rgba(0,0,0,0.7); padding: 4px 8px; border-radius: 4px; z-index: 20; border: 1px solid #ffd700;">
+                <div id="liveVideoTime" style="color: #ffd700; font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 2px;">
+                    <span id="videoTimeIcon" class="video-time-icon">⏱️</span>
+                    <span id="currentMins">00</span>
+                    <span>:</span>
+                    <span id="currentSecs" class="video-time-seconds">00</span>
+                    <span style="margin: 0 3px;">/</span>
+                    <span id="durationMins">00</span>
+                    <span>:</span>
+                    <span id="durationSecs">00</span>
+                </div>
+            </div>
+            
+            <div id="previewVideoContainer" style="display: none;">
+                <video id="adminVideoScrubber" playsinline loop muted crossorigin="anonymous" style="display: none;"></video>
+                <div style="display: none;">
+                    <span id="previewVideoTime" style="display: none;"></span>
+                    <div id="previewVideoDuration" style="display: none;"></div>
+                    <div id="previewVideoStatus" style="display: none;"></div>
+                </div>
+            </div>
+            
+            <canvas id="overlayCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15;"></canvas>
+            
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+        
+        <div id="controlPanel" style="position: fixed; bottom: -60%; left: 0; right: 0; height: 60%; background: linear-gradient(to bottom, #1a237e, #0d47a1); z-index: 998; transition: bottom 0.3s ease-in-out; border-top: 3px solid #ffd700; border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.5); overflow-y: auto; overflow-x: hidden; padding: 15px;">
+            <h3 style="color: #ffd700; text-align: center; margin-bottom: 15px; font-size: 18px;">⚙️ ĐIỀU KHIỂN</h3>
+            
+            <div style="margin-bottom: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button onclick="window.open('/player', '_blank')" style="background: #4CAF50; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">🎮 Mở Trang Người Chơi</button>
+                <input type="file" id="videoUploadInput" accept="video/*" multiple style="display: none;" onchange="uploadVideoToServer(event)">
+                <button onclick="document.getElementById('videoUploadInput').click()" style="background: #9C27B0; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">📤 Upload Video (Lưu Server)</button>
+            </div>
+            
+            <div style="margin-bottom: 15px; background: linear-gradient(135deg, #00BCD4, #0097A7); padding: 3px; border-radius: 10px;">
+                <div style="background: #1a237e; padding: 12px; border-radius: 8px;">
+                    <div style="margin-bottom: 8px;">
+                        <input type="text" id="cloudflareStreamUrl" placeholder="https://customer-xxx.cloudflarestream.com/xxxxx/watch" style="width: 100%; padding: 10px; border: none; border-radius: 6px; box-sizing: border-box; font-size: 12px;">
+                    </div>
+                    <button onclick="playVideoFromCloudflareStream()" style="width: 100%; background: linear-gradient(135deg, #00BCD4, #0097A7); padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">
+                        ☁️ PHÁT TỪ CLOUDFLARE STREAM
+                    </button>
+                    <div style="margin-top: 6px; font-size: 10px; color: #4CAF50; text-align: center;">
+                        ✅ Dán link Cloudflare Stream - Phát ngay
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px; background: linear-gradient(135deg, #FF1744, #D32F2F); padding: 3px; border-radius: 10px;">
+                <div style="background: #1a237e; padding: 12px; border-radius: 8px;">
+                    <div style="margin-bottom: 8px;">
+                        <input type="text" id="directStreamUrl" placeholder="https://lvpr.tv/?v=xxxxx hoặc bất kỳ URL streaming nào" style="width: 100%; padding: 10px; border: none; border-radius: 6px; box-sizing: border-box; font-size: 12px;">
+                    </div>
+                    <button onclick="playDirectStream()" style="width: 100%; background: linear-gradient(135deg, #FF1744, #D32F2F); padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">
+                        🔴 PHÁT TRỰC TIẾP (LVPR, HLS, MP4)
+                    </button>
+                    <div style="margin-top: 6px; font-size: 10px; color: #FF6B6B; text-align: center;">
+                        ✅ Hỗ trợ lvpr.tv, HLS streams, MP4 URLs
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHÁT VIDEO SIÊU NHANH TỪ MÁY -->
+            <div style="margin-bottom: 15px; background: linear-gradient(135deg, #FF6B35, #F7931E); padding: 3px; border-radius: 10px;">
+                <div style="background: #1a237e; padding: 12px; border-radius: 8px;">
+                    <input type="file" id="localVideoInput" accept="video/*" multiple style="display: none;" onchange="playLocalVideosInstant(event)">
+                    <button onclick="document.getElementById('localVideoInput').click()" style="width: 100%; background: linear-gradient(135deg, #FF6B35, #F7931E); padding: 15px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 16px; font-weight: bold; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
+                        ⚡ PHÁT VIDEO TỪ MÁY (SIÊU NHANH - Không Cần Upload)
+                    </button>
+                    <div style="margin-top: 8px; font-size: 11px; color: #4CAF50; text-align: center;">
+                        ✅ Phát NGAY - Không chờ upload - Hỗ trợ file 5GB+
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 10px; padding: 10px; background: rgba(255, 193, 7, 0.1); border-left: 4px solid #FFC107; border-radius: 5px;">
+                <div style="font-size: 12px; color: #FF9800;">
+                    <strong>💡 LƯU Ý:</strong> Video từ máy = Chỉ có hình, không có âm thanh cho Player. Upload lên server để Player có âm thanh!
+                </div>
+            </div>
+            
+            <div id="videoSourceDisplay" style="margin-bottom: 15px; background: rgba(33, 150, 243, 0.2); padding: 12px; border-radius: 8px; border: 2px solid #2196F3; display: none;">
+                <h4 style="color: #2196F3; margin-bottom: 8px; font-size: 14px;">🎬 Video Đang Chọn</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 6px;">
+                        <div style="color: #ffd700; font-size: 12px; font-weight: bold; margin-bottom: 5px;">C3 → Video 2:</div>
+                        <div id="video2Name" style="color: #fff; font-size: 11px;">Chưa chọn</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 6px;">
+                        <div style="color: #ffd700; font-size: 12px; font-weight: bold; margin-bottom: 5px;">C5 → Video 1:</div>
+                        <div id="video1Name" style="color: #fff; font-size: 11px;">Chưa chọn</div>
+                    </div>
+                </div>
+                <div id="currentVideoSourceIndicator" style="margin-top: 10px; padding: 8px; background: rgba(76, 175, 80, 0.3); border-radius: 6px; text-align: center; font-weight: bold; display: none;">
+                    <span style="color: #4CAF50;">▶️ </span><span id="currentVideoSourceText" style="color: #fff;"></span>
+                </div>
+                
+                <button id="togglePlayerControlBtn" onclick="togglePlayerVideoControl()" style="width: 100%; margin-top: 10px; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold; background: #f44336;">
+                    🔒 KHÓA - Người chơi KHÔNG thể chọn video
+                </button>
+            </div>
+            
+            <div id="videoLibrary" style="margin-bottom: 15px; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h4 style="color: #ffd700; margin: 0; font-size: 14px;">📚 Thư Viện Video</h4>
+                    <div style="display: flex; gap: 5px; align-items: center;">
+                        <span style="color: #fff; font-size: 11px;">Phát liên tục:</span>
+                        <button id="playlistModeBtn" onclick="togglePlaylistMode()" style="background: #4CAF50; padding: 5px 10px; border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold;">BẬT</button>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                    <button onclick="playPreviousVideo()" style="background: #FF5722; padding: 8px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 12px; font-weight: bold;">⏮️ Trước</button>
+                    <button onclick="shufflePlaylist()" style="background: #9C27B0; padding: 8px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 12px; font-weight: bold;">🔀 Trộn</button>
+                    <button onclick="playNextVideo()" style="background: #FF5722; padding: 8px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 12px; font-weight: bold;">Sau ⏭️</button>
+                </div>
+                <div id="playlistStatus" style="background: rgba(76,175,80,0.2); padding: 8px; border-radius: 5px; margin-bottom: 10px; text-align: center; display: none;">
+                    <span style="color: #4CAF50; font-size: 12px; font-weight: bold;">🔄 Chế độ phát liên tục - Tự động chuyển video tiếp theo</span>
+                </div>
+                <div id="videoList" style="max-height: 200px; overflow-y: auto;"></div>
+            </div>
+            
+            <div id="videoScrubberControl" style="margin-bottom: 15px; background: rgba(156, 39, 176, 0.2); padding: 15px; border-radius: 8px; border: 2px solid #9C27B0; display: none;">
+                <h4 style="color: #9C27B0; margin-bottom: 12px; font-size: 14px; text-align: center;">🎬 Điều Khiển Video Timeline</h4>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span id="videoCurrentTime" style="color: #fff; font-size: 13px; font-weight: bold;">00:00</span>
+                    <span id="videoTotalTime" style="color: #ffd700; font-size: 13px; font-weight: bold;">00:00</span>
+                </div>
+                
+                <input type="range" id="videoSeekBar" min="0" max="100" value="0" step="0.1" 
+                    style="width: 100%; height: 10px; border-radius: 5px; background: linear-gradient(to right, #9C27B0 0%, #9C27B0 0%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.3) 100%); outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; margin-bottom: 12px;"
+                    oninput="seekVideo(this.value)">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+                    <button onclick="skipVideoBackward()" style="background: #FF9800; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 13px; font-weight: bold;">⏪ -10s</button>
+                    <button id="videoPlayPauseBtn" onclick="toggleVideoPlayPause()" style="background: #4CAF50; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 13px; font-weight: bold;">▶️ Play</button>
+                    <button onclick="skipVideoForward()" style="background: #FF9800; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 13px; font-weight: bold;">+10s ⏩</button>
+                </div>
+                
+                <div style="margin-top: 10px; padding: 8px; background: rgba(0,0,0,0.3); border-radius: 5px; font-size: 11px; color: #fff; text-align: center;">
+                    💡 Kéo thanh tua để xem trước video ở bất kỳ vị trí nào
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <button onclick="logout()" style="width: 100%; background: #f44336; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">🚪 Đăng Xuất</button>
+            </div>
+            
+            <h4 style="color: #ffd700; margin-top: 10px; margin-bottom: 10px; font-size: 16px;">📹 Điều Khiển Phát Sóng</h4>
+            <div style="margin-bottom: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button id="startCameraBtn" onclick="toggleCamera()" style="background: #2196F3; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">🎥 BẬT CAMERA TRỰC TIẾP</button>
+                <button id="startVideoBtn" onclick="toggleVideo()" style="background: #9C27B0; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">▶️ PHÁT VIDEO TIMELINE</button>
+            </div>
+            
+            <div style="margin-bottom: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button onclick="togglePlayerLink()" style="background: #4CAF50; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">🔗 LINK</button>
+                <button onclick="refundAllBets()" style="background: #FF9800; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">💰 HOÀN</button>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <button onclick="resetGameState()" style="width: 100%; background: #E91E63; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">⚙️ LÀM MỚI (Xóa lịch sử)</button>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <button onclick="openPlayerManagement()" style="width: 100%; background: #FF9800; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">👥 QUẢN LÝ NGƯỜI CHƠI</button>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <button onclick="openPaymentManagement()" style="width: 100%; background: #4CAF50; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">💰 QUẢN LÝ NẠP/RÚT TIỀN</button>
+            </div>
+            
+            <h4 style="color: #ffd700; margin-top: 20px; margin-bottom: 10px; font-size: 16px;">📸 Vị Trí Chụp Đứng Hình</h4>
+            
+            <!-- Thanh trượt 1: Video chính (Người chơi) -->
+            <div style="background: rgba(76, 175, 80, 0.2); padding: 15px; border-radius: 8px; border: 2px solid #4CAF50; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="color: #fff; font-size: 13px; font-weight: bold;">📱 Video Người Chơi:</span>
+                    <span id="freezePixelDisplay" style="color: #ffd700; font-size: 18px; font-weight: bold;">800 px (100%)</span>
+                </div>
+                <input type="range" id="freezePixelSlider" min="0" max="800" value="800" step="1" 
+                    style="width: 100%; height: 8px; border-radius: 5px; background: linear-gradient(to right, #1976D2 0%, #1976D2 100%, rgba(255,255,255,0.3) 100%, rgba(255,255,255,0.3) 100%); outline: none; -webkit-appearance: none; appearance: none; cursor: pointer;"
+                    oninput="updateFreezePixel(this.value)">
+                <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                    <span style="color: rgba(255,255,255,0.7); font-size: 11px;">0 px (Toàn đứng)</span>
+                    <span style="color: rgba(255,255,255,0.7); font-size: 11px;">800 px (Toàn chạy)</span>
+                </div>
+            </div>
+            
+            <!-- Thanh trượt 2: Video phía trên (Camera/Viewer) - CHIỀU DỌC -->
+            <div style="background: rgba(255, 152, 0, 0.2); padding: 15px; border-radius: 8px; border: 2px solid #FF9800; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="color: #fff; font-size: 13px; font-weight: bold;">📹 Video Phía Trên (Chiều Dọc):</span>
+                    <span id="freezePixelTopDisplay" style="color: #ffd700; font-size: 18px; font-weight: bold;">800 px (100%)</span>
+                </div>
+                <input type="range" id="freezePixelTopSlider" min="0" max="800" value="800" step="1" 
+                    style="width: 100%; height: 8px; border-radius: 5px; background: linear-gradient(to right, #FF9800 0%, #FF9800 100%, rgba(255,255,255,0.3) 100%, rgba(255,255,255,0.3) 100%); outline: none; -webkit-appearance: none; appearance: none; cursor: pointer;"
+                    oninput="updateFreezePixelTop(this.value)">
+                <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                    <span style="color: rgba(255,255,255,0.7); font-size: 11px;">0 px (Toàn đứng)</span>
+                    <span style="color: rgba(255,255,255,0.7); font-size: 11px;">800 px (Toàn chạy)</span>
+                </div>
+            </div>
+            
+            <div style="padding: 8px; background: rgba(0,0,0,0.3); border-radius: 5px; font-size: 11px; color: #fff; margin-bottom: 15px;">
+                💡 <strong>Video Người Chơi:</strong> Chiều NGANG (Trái = chạy | Phải = đứng)<br>
+                💡 <strong>Video Phía Trên:</strong> Chiều DỌC (Trên = chạy | Dưới = đứng)
+            </div>
+            
+            <!-- Removed Auto Settings Section -->
+            
+            <h4 style="color: #4CAF50; margin-top: 20px; margin-bottom: 10px; font-size: 16px;">📹 Camera Phía Trên (Viewer)</h4>
+            <div style="background: rgba(255,152,0,0.2); padding: 15px; border-radius: 8px; border: 2px solid #FF9800; margin-bottom: 15px;">
+                
+                <!-- THỐNG KÊ SESSION NHÀ CÁI -->
+                <div id="houseSessionStats" style="background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 2px solid #9C27B0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="color: #E040FB; font-size: 13px; font-weight: bold;">📊 THỐNG KÊ PHIÊN</span>
+                        <button onclick="resetHouseSession()" style="background: #f44336; border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 10px; padding: 4px 8px;">🔄 Reset</button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                        <div style="background: rgba(76,175,80,0.3); padding: 8px; border-radius: 4px; text-align: center;">
+                            <div style="color: #81C784; font-size: 10px;">TỔNG LÃI</div>
+                            <div id="sessionProfit" style="color: #4CAF50; font-size: 14px; font-weight: bold;">0đ</div>
+                        </div>
+                        <div style="background: rgba(33,150,243,0.3); padding: 8px; border-radius: 4px; text-align: center;">
+                            <div style="color: #64B5F6; font-size: 10px;">TỈ LỆ THẮNG</div>
+                            <div id="sessionWinRate" style="color: #2196F3; font-size: 14px; font-weight: bold;">0%</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 6px; border-radius: 4px; text-align: center;">
+                            <div style="color: #fff; font-size: 9px;">SỐ VÁN</div>
+                            <div id="sessionRounds" style="color: #ffd700; font-size: 12px; font-weight: bold;">0</div>
+                        </div>
+                        <div style="background: rgba(76,175,80,0.2); padding: 6px; border-radius: 4px; text-align: center;">
+                            <div style="color: #81C784; font-size: 9px;">THẮNG</div>
+                            <div id="sessionWon" style="color: #4CAF50; font-size: 12px; font-weight: bold;">0</div>
+                        </div>
+                        <div style="background: rgba(244,67,54,0.2); padding: 6px; border-radius: 4px; text-align: center;">
+                            <div style="color: #EF9A9A; font-size: 9px;">THUA</div>
+                            <div id="sessionLost" style="color: #f44336; font-size: 12px; font-weight: bold;">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Nút Tài/Xỉu Admin -->
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #ffd700; font-size: 12px; font-weight: bold; margin-bottom: 8px; text-align: center;">🎲 ADMIN CHỌN KẾT QUẢ</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <button id="adminXiuBtn" onclick="selectAdminResult('Xỉu')" style="background: rgba(33,150,243,0.3); padding: 15px; border: 3px solid #666; border-radius: 8px; color: #fff; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.3s;">
+                            🔵 XỈU
+                        </button>
+                        <button id="adminTaiBtn" onclick="selectAdminResult('Tài')" style="background: rgba(244,67,54,0.3); padding: 15px; border: 3px solid #666; border-radius: 8px; color: #fff; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.3s;">
+                            🔴 TÀI
+                        </button>
+                    </div>
+                    <div id="adminSelectedResult" style="display: none; text-align: center; margin-top: 10px; padding: 8px; background: rgba(76,175,80,0.3); border-radius: 6px; border: 2px solid #4CAF50;">
+                        <span style="color: #4CAF50; font-size: 12px; font-weight: bold;">✅ Đã chọn: </span>
+                        <span id="adminSelectedResultText" style="color: #fff; font-size: 14px; font-weight: bold;"></span>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="color: #ffd700; font-size: 13px; font-weight: bold;">🎯 Chế Độ Điều Khiển:</span>
+                        <span id="autoControlValue" style="color: #fff; font-size: 16px; font-weight: bold; background: rgba(0,0,0,0.3); padding: 4px 12px; border-radius: 6px;">TẮT</span>
+                    </div>
+                    <input type="range" id="autoControlSlider" min="0" max="3" value="0" step="1" style="width: 100%; height: 8px; background: linear-gradient(to right, #666 0%, #FFC107 33%, #FF9800 66%, #F44336 100%); border-radius: 4px; outline: none; cursor: pointer;" oninput="updateAutoControlValue(this.value)">
+                    <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                        <span style="color: #fff; font-size: 11px;">TẮT</span>
+                        <span style="color: #FFC107; font-size: 11px;">≥30%</span>
+                        <span style="color: #FF9800; font-size: 11px;">≥40%</span>
+                        <span style="color: #F44336; font-size: 11px;">THUA 100%</span>
+                    </div>
+                </div>
+                
+                <div id="betSummaryDisplay" style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; margin-top: 10px; display: none;">
+                    <div style="color: #ffd700; font-size: 12px; font-weight: bold; margin-bottom: 8px; text-align: center;">📈 Phân Tích Cược Hiện Tại</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                        <div style="background: rgba(33,150,243,0.3); padding: 8px; border-radius: 4px; border: 1px solid #2196F3;">
+                            <div style="color: #2196F3; font-size: 11px; font-weight: bold;">🔵 XỈU</div>
+                            <div id="totalXiuAmount" style="color: #fff; font-size: 14px; font-weight: bold;">0đ</div>
+                        </div>
+                        <div style="background: rgba(244,67,54,0.3); padding: 8px; border-radius: 4px; border: 1px solid #F44336;">
+                            <div style="color: #F44336; font-size: 11px; font-weight: bold;">🔴 TÀI</div>
+                            <div id="totalTaiAmount" style="color: #fff; font-size: 14px; font-weight: bold;">0đ</div>
+                        </div>
+                    </div>
+                    <div id="recommendationDisplay" style="background: rgba(76,175,80,0.3); padding: 8px; border-radius: 4px; border: 1px solid #4CAF50; text-align: center; display: none;">
+                        <div style="color: #4CAF50; font-size: 11px; font-weight: bold;">💡 ĐỀ XUẤT</div>
+                        <div id="recommendationText" style="color: #fff; font-size: 13px; font-weight: bold; margin-top: 4px;"></div>
+                    </div>
+                </div>
+                
+                <div style="color: #fff; font-size: 11px; margin-top: 10px; line-height: 1.4;">
+                    ℹ️ <strong>Hướng dẫn:</strong><br>
+                    • TẮT: Không tự động điều khiển<br>
+                    • ≥30%: Khi chênh lệch ≥30% → Cho bên nhiều thua<br>
+                    • ≥40%: Khi chênh lệch ≥40% → Cho bên nhiều thua<br>
+                    • <span style="color: #f44336; font-weight: bold;">THUA 100%: NGƯỜI CHƠI LUÔN THUA (tuyệt đối)</span>
+                </div>
+            </div>
+
+            <h4 style="color: #ffd700; margin-top: 20px; margin-bottom: 10px; font-size: 16px;">📹 Điều Khiển Camera</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                <button onclick="zoomIn()" style="background: #673AB7; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">🔍+ ZOOM XA</button>
+                <button onclick="zoomOut()" style="background: #673AB7; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">🔍- ZOOM GẦN</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                <button onclick="moveUp()" style="background: #4CAF50; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">⬆️ DI LÊN</button>
+                <button onclick="moveDown()" style="background: #4CAF50; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">⬇️ DI XUỐNG</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                <button onclick="moveLeft()" style="background: #2196F3; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">⬅️ SANG TRÁI</button>
+                <button onclick="moveRight()" style="background: #2196F3; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold;">➡️ SANG PHẢI</button>
+            </div>
+            <div style="text-align: center;">
+                <button onclick="resetPosition()" style="background: #ff9800; padding: 12px 30px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: bold; width: 80%;">🔄 ĐẶT LẠI VỊ TRÍ</button>
+            </div>
+            
+            <h4 style="color: #ffd700; margin-top: 20px; margin-bottom: 10px; font-size: 16px;">⏱️ Quản Lý Timeline Video</h4>
+            <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <div style="margin-bottom: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span id="timelineModeLabel" style="color: #ffd700; font-size: 12px; font-weight: bold;">⏱️ Thời Gian Video</span>
+                        <span id="timelineCurrentTime" style="color: #fff; font-size: 16px; font-weight: bold;">00:00 / 00:00</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <button class="seek-step-btn active-step" data-step="1" onclick="setSeekStep(1)" style="background: #673AB7; border: 2px solid #fff; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 4px 8px; width: 45px;">1s</button>
+                            <button class="seek-step-btn" data-step="5" onclick="setSeekStep(5)" style="background: #673AB7; border: 2px solid transparent; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 4px 8px; width: 45px;">5s</button>
+                        </div>
+                        
+                        <button id="seekBackwardBtn" onmousedown="startSeekingBackward()" onmouseup="stopSeeking()" onmouseleave="stopSeeking()" ontouchstart="startSeekingBackward()" ontouchend="stopSeeking()" style="background: #2196F3; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 18px; font-weight: bold; width: 45px; height: 45px; padding: 0;">⏮️</button>
+                        
+                        <button id="playPauseBtn" onclick="togglePlayPause()" style="background: #4CAF50; border: none; border-radius: 50%; color: white; cursor: pointer; font-size: 20px; font-weight: bold; width: 45px; height: 45px; padding: 0; box-shadow: 0 0 10px rgba(76,175,80,0.5);">▶</button>
+                        
+                        <div id="timelineSeekbar" style="position: relative; flex: 1; height: 60px; background: rgba(0,0,0,0.5); border-radius: 30px; cursor: pointer; border: 3px solid #ffd700; padding: 8px;" onclick="seekToPosition(event)" onmousemove="showSeekbarTimeWithPreview(event)" onmouseleave="hideSeekbarTime()">
+                            <div id="seekbarPreview">
+                                <canvas id="previewCanvas" width="160" height="90"></canvas>
+                                <div class="preview-time" id="previewTime">00:00</div>
+                            </div>
+                            <div id="timelineTrack" style="position: absolute; top: 50%; left: 8px; right: 8px; height: 12px; background: rgba(255,255,255,0.2); border-radius: 6px; transform: translateY(-50%);">
+                                <div id="timelineProgress" style="position: absolute; top: 0; left: 0; height: 100%; background: linear-gradient(90deg, #4CAF50 0%, #2196F3 100%); border-radius: 6px; width: 0%;"></div>
+                                <div id="timelineMarkers" style="position: absolute; top: -16px; left: 0; width: 100%; height: 44px; pointer-events: none;"></div>
+                            </div>
+                            <div id="timelineThumb" style="position: absolute; top: 50%; width: 32px; height: 32px; background: #ffd700; border-radius: 50%; transform: translate(-50%, -50%); left: 0%; cursor: grab; box-shadow: 0 0 15px rgba(255,215,0,1), 0 3px 8px rgba(0,0,0,0.6); border: 4px solid #fff; z-index: 100;" onmousedown="startDrag(event)" ontouchstart="startDrag(event)"></div>
+                        </div>
+                        
+                        <button id="seekForwardBtn" onmousedown="startSeekingForward()" onmouseup="stopSeeking()" onmouseleave="stopSeeking()" ontouchstart="startSeekingForward()" ontouchend="stopSeeking()" style="background: #2196F3; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 18px; font-weight: bold; width: 45px; height: 45px; padding: 0;">⏭️</button>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 5px;">
+                        <button onclick="seekDelta(-10)" style="background: rgba(244,67,54,1); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">-10s</button>
+                        <button onclick="seekDelta(-6)" style="background: rgba(244,67,54,0.95); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">-6s</button>
+                        <button onclick="seekDelta(-5)" style="background: rgba(244,67,54,0.9); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">-5s</button>
+                        <button onclick="seekDelta(-4)" style="background: rgba(244,67,54,0.8); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">-4s</button>
+                        <button onclick="seekDelta(-3)" style="background: rgba(244,67,54,0.7); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">-3s</button>
+                        <button onclick="seekDelta(-2.5)" style="background: rgba(244,67,54,0.65); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">-2.5s</button>
+                        <button onclick="seekDelta(-1)" style="background: rgba(244,67,54,0.5); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">-1s</button>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 5px;">
+                        <button onclick="seekDelta(1)" style="background: rgba(76,175,80,0.5); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">+1s</button>
+                        <button onclick="seekDelta(2.5)" style="background: rgba(76,175,80,0.65); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">+2.5s</button>
+                        <button onclick="seekDelta(3)" style="background: rgba(76,175,80,0.7); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">+3s</button>
+                        <button onclick="seekDelta(4)" style="background: rgba(76,175,80,0.8); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">+4s</button>
+                        <button onclick="seekDelta(5)" style="background: rgba(76,175,80,0.9); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">+5s</button>
+                        <button onclick="seekDelta(6)" style="background: rgba(76,175,80,0.95); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">+6s</button>
+                        <button onclick="seekDelta(10)" style="background: rgba(76,175,80,1); border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 11px; font-weight: bold; padding: 6px;">+10s</button>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+                    <button onclick="addTimelineMarker('close')" style="background: #f44336; padding: 8px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 11px; font-weight: bold;">➕ Ngừng Cửa</button>
+                    <button onclick="addTimelineMarker('announce')" style="background: #FF9800; padding: 8px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 11px; font-weight: bold;">➕ Công Bố</button>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                    <button onclick="saveTimeline()" style="background: #2196F3; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 11px; font-weight: bold;">💾 Lưu</button>
+                    <button onclick="openVideoTimelineManager()" style="background: #03A9F4; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 11px; font-weight: bold;">📹 DS Video</button>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                    <button id="autoModeBtn" onclick="toggleAutoMode()" style="background: #FF9800; padding: 12px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 12px; font-weight: bold; border: 2px solid transparent;">🤖 AUTO</button>
+                    <button onclick="clearTimeline()" style="background: #9C27B0; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 11px; font-weight: bold;">🗑️ Xóa</button>
+                </div>
+                
+                <div id="autoModeInfo" style="display: none; background: rgba(255,152,0,0.2); padding: 10px; border-radius: 6px; margin-top: 8px; border: 2px solid #FF9800;">
+                    <div style="color: #FF9800; font-size: 16px; font-weight: bold; margin-bottom: 8px; text-align: center;">🤖 AUTO MODE ĐANG CHẠY</div>
+                    <div style="color: #fff; font-size: 16px; font-weight: bold; text-align: center;">
+                        Thời gian: <span id="autoModeTime" style="font-weight: bold; color: #FFD700; font-size: 22px;">00:00</span>
+                    </div>
+                    <div style="color: #fff; font-size: 14px; margin-top: 8px; font-weight: bold; text-align: center;">
+                        Sự kiện tiếp theo: <span id="nextAutoEvent" style="font-weight: bold; color: #4CAF50; font-size: 20px;">-</span>
+                    </div>
+                    
+                    <div id="autoModeDiceDisplay" style="margin-top: 12px; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px; border: 2px solid #FFD700;">
+                        <div style="color: #FFD700; font-size: 13px; font-weight: bold; margin-bottom: 8px; text-align: center;">🎲 XÚC XẮC HIỆN TẠI</div>
+                        
+                        <div style="display: flex; gap: 6px; justify-content: center; margin-bottom: 6px;">
+                            <div id="autoDice1_1" class="auto-dice-btn auto-dice-1"><span class="dot"></span></div>
+                            <div id="autoDice1_2" class="auto-dice-btn auto-dice-2"><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice1_3" class="auto-dice-btn auto-dice-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice1_4" class="auto-dice-btn auto-dice-4"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice1_5" class="auto-dice-btn auto-dice-5"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice1_6" class="auto-dice-btn auto-dice-6"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 6px; justify-content: center; margin-bottom: 6px;">
+                            <div id="autoDice2_1" class="auto-dice-btn auto-dice-1"><span class="dot"></span></div>
+                            <div id="autoDice2_2" class="auto-dice-btn auto-dice-2"><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice2_3" class="auto-dice-btn auto-dice-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice2_4" class="auto-dice-btn auto-dice-4"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice2_5" class="auto-dice-btn auto-dice-5"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice2_6" class="auto-dice-btn auto-dice-6"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 6px; justify-content: center; margin-bottom: 10px;">
+                            <div id="autoDice3_1" class="auto-dice-btn auto-dice-1"><span class="dot"></span></div>
+                            <div id="autoDice3_2" class="auto-dice-btn auto-dice-2"><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice3_3" class="auto-dice-btn auto-dice-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice3_4" class="auto-dice-btn auto-dice-4"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice3_5" class="auto-dice-btn auto-dice-5"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div id="autoDice3_6" class="auto-dice-btn auto-dice-6"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                        </div>
+                        
+                        <div style="background: rgba(255,215,0,0.15); padding: 8px; border-radius: 6px; border: 1px solid #FFD700;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center;">
+                                <div>
+                                    <div style="color: #FFF; font-size: 11px; margin-bottom: 3px;">TỔNG</div>
+                                    <div id="autoModeDiceTotal" style="color: #FFD700; font-size: 18px; font-weight: bold;">-</div>
+                                </div>
+                                <div>
+                                    <div style="color: #FFF; font-size: 11px; margin-bottom: 3px;">TÀI/XỈU</div>
+                                    <div id="autoModeDiceTaiXiu" style="color: #4CAF50; font-size: 18px; font-weight: bold;">-</div>
+                                </div>
+                                <div>
+                                    <div style="color: #FFF; font-size: 11px; margin-bottom: 3px;">CHẴN/LẺ</div>
+                                    <div id="autoModeDiceChanLe" style="color: #2196F3; font-size: 18px; font-weight: bold;">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="timelineMarkersListAuto" style="margin-top: 10px; max-height: 150px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 5px; padding: 8px;">
+                        <div style="color: #ffd700; font-size: 11px; font-weight: bold; margin-bottom: 5px;">📋 Danh Sách Sự Kiện:</div>
+                        <div id="markerListContentAuto" style="color: #fff; font-size: 11px;"></div>
+                    </div>
+                </div>
+                
+                <div id="timelineMarkersList" style="margin-top: 10px; max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 5px; padding: 8px;">
+                    <div style="color: #ffd700; font-size: 12px; font-weight: bold; margin-bottom: 5px;">📋 Danh Sách Sự Kiện</div>
+                    <div id="markerListContent" style="color: #fff; font-size: 12px;"></div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                    <button onclick="copyTimelineText()" style="background: #00BCD4; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 11px; font-weight: bold;">📋 Sao Chép Văn Bản</button>
+                    <button onclick="restoreFromText()" style="background: #009688; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 11px; font-weight: bold;">📥 Khôi Phục Văn Bản</button>
+                </div>
+            </div>
+            
+            <h4 style="color: #ffd700; margin-top: 20px; margin-bottom: 10px; font-size: 16px;">📋 Quản Lý Dữ Liệu</h4>
+            <div class="control-tabs">
+                <button class="tab-btn active" onclick="showTab('bets')">Quản Lý Cược</button>
+                <button class="tab-btn" onclick="showTab('players')">Quản Lý Người Chơi</button>
+                <button class="tab-btn" onclick="showTab('history')">Lịch Sử</button>
+                <button class="tab-btn" onclick="showTab('transactions')">Giao Dịch</button>
+            </div>
+        </div>
+
+        <div class="admin-controls">
+            <div class="stats-dashboard">
+                <div class="stat-card" style="position: relative;">
+                    <button onclick="autoAddXiuEvents()" style="position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background: #1565C0; color: white; border: 3px solid #FFD700; border-radius: 8px 0 0 8px; font-size: 11px; font-weight: bold; cursor: pointer; z-index: 10;">XỈU</button>
+                    <h3 style="margin-left: 42%;">🎲 CHẴN</h3>
+                    <div id="chanAmount" class="stat-value" style="margin-left: 42%;">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>📊 TỔNG</h3>
+                    <div id="totalAmount" class="stat-value">0</div>
+                </div>
+                <div class="stat-card" style="position: relative;">
+                    <h3 style="margin-right: 42%;">🎯 LẺ</h3>
+                    <div id="leAmount" class="stat-value" style="margin-right: 42%;">0</div>
+                    <button onclick="autoAddTaiEvents()" style="position: absolute; right: 0; top: 0; bottom: 0; width: 40%; background: #C62828; color: white; border: 3px solid #FFD700; border-radius: 0 8px 8px 0; font-size: 11px; font-weight: bold; cursor: pointer; z-index: 10;">TÀI</button>
+                </div>
+                <div class="stat-card stat-card-large">
+                    <h3 style="font-size: 13px;">💸 XỈU</h3>
+                    <div id="xiuAmount" class="stat-value">0</div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 3px; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+                    <button class="special-action-btn announce-default" id="announceBtn" onclick="announceSelectedNumber()" style="padding: 6px; font-size: 12px; font-weight: 900; background: #fff; color: #000; border: 3px solid #000; border-radius: 6px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); min-height: 35px;">CÔNG BỐ</button>
+                    <button class="special-action-btn" onclick="refundAllBets()" style="padding: 6px; font-size: 10px; font-weight: bold; background: #FF9800; color: #fff; border: 2px solid #fff; border-radius: 6px; box-shadow: 0 0 8px rgba(255, 152, 0, 0.8); min-height: 35px;">HOÀN</button>
+                </div>
+                <div class="stat-card stat-card-large">
+                    <h3 style="font-size: 13px;">💰 TÀI</h3>
+                    <div id="taiAmount" class="stat-value">0</div>
+                </div>
+            </div>
+            
+            <!-- Nút điều khiển xếp hàng ngang, không chồng lên nhau -->
+            <div class="control-buttons-row">
+                <div class="status-info">
+                    <div class="online-count-inline" style="font-size: 14px; font-weight: bold;">
+                        👥 <span id="onlineCount">0</span> Online
+                    </div>
+                    <div class="online-balance-inline" style="font-size: 13px; color: #000; font-weight: bold;">
+                        💰 <span id="totalOnlineBalance">0</span>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button id="openBettingBtn" onclick="openBetting()" class="control-btn-row open-btn" style="width: 8mm; height: 8mm; font-size: 10px; padding: 2px; border-radius: 4px; line-height: 1; display: flex; align-items: center; justify-content: center; min-width: 8mm; min-height: 8mm;">MỞ</button>
+                    <button id="closeBettingBtn" onclick="closeBetting()" class="control-btn-row close-btn" style="width: 8mm; height: 8mm; font-size: 10px; padding: 2px; border-radius: 4px; line-height: 1; display: flex; align-items: center; justify-content: center; min-width: 8mm; min-height: 8mm;">NGƯNG</button>
+                </div>
+            </div>
+
+            <div id="betsTab" class="tab-content active">
+                <div class="result-controls" style="padding-bottom: 5px;">
+                    <div class="number-grid" style="gap: 3px;">
+                        <div class="number-row" style="gap: 3px;">
+                            <button class="number-cell" id="numBtn3" onclick="selectNumber(3)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">3<div id="numAmount3" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn4" onclick="selectNumber(4)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">4<div id="numAmount4" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn5" onclick="selectNumber(5)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">5<div id="numAmount5" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn6" onclick="selectNumber(6)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">6<div id="numAmount6" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn7" onclick="selectNumber(7)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">7<div id="numAmount7" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn8" onclick="selectNumber(8)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">8<div id="numAmount8" class="num-bet-amount" style="display:none;">0</div></button>
+                        </div>
+                        <div class="number-row" style="gap: 3px;">
+                            <button class="number-cell" id="numBtn9" onclick="selectNumber(9)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">9<div id="numAmount9" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn10" onclick="selectNumber(10)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">10<div id="numAmount10" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn11" onclick="selectNumber(11)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">11<div id="numAmount11" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn12" onclick="selectNumber(12)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">12<div id="numAmount12" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn13" onclick="selectNumber(13)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">13<div id="numAmount13" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn14" onclick="selectNumber(14)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">14<div id="numAmount14" class="num-bet-amount" style="display:none;">0</div></button>
+                        </div>
+                        <div class="number-row" style="gap: 3px;">
+                            <button class="number-cell" id="numBtn15" onclick="selectNumber(15)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">15<div id="numAmount15" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn16" onclick="selectNumber(16)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">16<div id="numAmount16" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn17" onclick="selectNumber(17)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">17<div id="numAmount17" class="num-bet-amount" style="display:none;">0</div></button>
+                            <button class="number-cell" id="numBtn18" onclick="selectNumber(18)" style="padding: 4px 2px; font-size: 12px; min-height: 28px; position: relative;">18<div id="numAmount18" class="num-bet-amount" style="display:none;">0</div></button>
+                        </div>
+                    </div>
+                    
+                    <div class="dice-icons-row-bottom" id="diceRow1" style="margin-top: 8px; display: flex; align-items: center; gap: 5px;">
+                        <div class="dice-triple-box" style="position: relative;">
+                            <div class="dice-small dice-1"><span class="dot"></span></div>
+                            <div class="dice-small dice-1"><span class="dot"></span></div>
+                            <div class="dice-small dice-1"><span class="dot"></span></div>
+                            <div id="triple1Amount" class="num-bet-amount" style="display:none; position: absolute; bottom: 2px; right: 2px; font-size: 9px;">0</div>
+                        </div>
+                        <div style="display: flex; gap: 5px; flex: 1; justify-content: center;">
+                            <div class="dice-icon-btn dice-1" onclick="selectDiceRow1(1)" style="position: relative;">
+                                <span class="dot"></span>
+                                <div id="diceAmount1" class="num-bet-amount" style="display:none; font-size: 9px;">0</div>
+                            </div>
+                            <div class="dice-icon-btn dice-2" onclick="selectDiceRow1(2)" style="position: relative;">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <div id="diceAmount2" class="num-bet-amount" style="display:none; font-size: 9px;">0</div>
+                            </div>
+                            <div class="dice-icon-btn dice-3" onclick="selectDiceRow1(3)" style="position: relative;">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <div id="diceAmount3" class="num-bet-amount" style="display:none; font-size: 9px;">0</div>
+                            </div>
+                            <div class="dice-icon-btn dice-4" onclick="selectDiceRow1(4)" style="position: relative;">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <div id="diceAmount4" class="num-bet-amount" style="display:none; font-size: 9px;">0</div>
+                            </div>
+                            <div class="dice-icon-btn dice-5" onclick="selectDiceRow1(5)" style="position: relative;">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <div id="diceAmount5" class="num-bet-amount" style="display:none; font-size: 9px;">0</div>
+                            </div>
+                            <div class="dice-icon-btn dice-6" onclick="selectDiceRow1(6)" style="position: relative;">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <div id="diceAmount6" class="num-bet-amount" style="display:none; font-size: 9px;">0</div>
+                            </div>
+                        </div>
+                        <div class="dice-triple-box" style="position: relative;">
+                            <div class="dice-small dice-4">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-4">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-4">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div id="triple4Amount" class="num-bet-amount" style="display:none; position: absolute; bottom: 2px; right: 2px; font-size: 9px;">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="dice-icons-row-bottom" id="diceRow2" style="margin-top: 5px; display: flex; align-items: center; gap: 5px;">
+                        <div class="dice-triple-box" style="position: relative;">
+                            <div class="dice-small dice-2">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-2">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-2">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div id="triple2Amount" class="num-bet-amount" style="display:none; position: absolute; bottom: 2px; right: 2px; font-size: 9px;">0</div>
+                        </div>
+                        <div style="display: flex; gap: 5px; flex: 1; justify-content: center;">
+                            <div class="dice-icon-btn dice-1" onclick="selectDiceRow2(1)">
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-2" onclick="selectDiceRow2(2)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-3" onclick="selectDiceRow2(3)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-4" onclick="selectDiceRow2(4)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-5" onclick="selectDiceRow2(5)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-6" onclick="selectDiceRow2(6)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                        </div>
+                        <div class="dice-triple-box" style="position: relative;">
+                            <div class="dice-small dice-5">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-5">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-5">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div id="triple5Amount" class="num-bet-amount" style="display:none; position: absolute; bottom: 2px; right: 2px; font-size: 9px;">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="dice-icons-row-bottom" id="diceRow3" style="margin-top: 5px; display: flex; align-items: center; gap: 5px;">
+                        <div class="dice-triple-box" style="position: relative;">
+                            <div class="dice-small dice-3">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-3">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-3">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div id="triple3Amount" class="num-bet-amount" style="display:none; position: absolute; bottom: 2px; right: 2px; font-size: 9px;">0</div>
+                        </div>
+                        <div style="display: flex; gap: 5px; flex: 1; justify-content: center;">
+                            <div class="dice-icon-btn dice-1" onclick="selectDiceRow3(1)">
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-2" onclick="selectDiceRow3(2)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-3" onclick="selectDiceRow3(3)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-4" onclick="selectDiceRow3(4)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-5" onclick="selectDiceRow3(5)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-icon-btn dice-6" onclick="selectDiceRow3(6)">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                        </div>
+                        <div class="dice-triple-box" style="position: relative;">
+                            <div class="dice-small dice-6">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-6">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div class="dice-small dice-6">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <div id="triple6Amount" class="num-bet-amount" style="display:none; position: absolute; bottom: 2px; right: 2px; font-size: 9px;">0</div>
+                        </div>
+                    </div>
+                    
+                    <div id="diceResultDisplay" style="margin-top: 10px; padding: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; text-align: center; color: white; font-weight: bold; font-size: 16px; display: none;">
+                        <div id="diceResultText">Chưa chọn đủ 3 xí ngầu</div>
+                    </div>
+                    
+                    <div id="timelineMarkersListBottom" style="margin-top: 10px; max-height: 150px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 5px; padding: 8px;">
+                        <div style="color: #ffd700; font-size: 11px; font-weight: bold; margin-bottom: 5px;">📋 Danh Sách Sự Kiện:</div>
+                        <div id="markerListContentBottom" style="color: #fff; font-size: 11px;"></div>
+                    </div>
+                </div>
+
+                <div id="approvedBets" class="bets-list"></div>
+            </div>
+
+            <div id="playersTab" class="tab-content">
+                <h3>Danh Sách Người Chơi</h3>
+                <div id="playersList"></div>
+            </div>
+
+            <div id="historyTab" class="tab-content">
+                <h3>Lịch Sử Cược</h3>
+                <div id="historyList" class="history-list"></div>
+            </div>
+
+            <div id="transactionsTab" class="tab-content">
+                <div class="transaction-section">
+                    <h3>Nạp Tiền</h3>
+                    <form onsubmit="depositMoney(); return false;">
+                        <select id="depositUserId" required>
+                            <option value="">-- Chọn người chơi --</option>
+                        </select>
+                        <input type="number" id="depositAmount" placeholder="Số tiền" required>
+                        <button type="submit">Nạp Tiền</button>
+                    </form>
+                </div>
+
+                <div class="transaction-section">
+                    <h3>Rút Tiền</h3>
+                    <form onsubmit="withdrawMoney(); return false;">
+                        <select id="withdrawUserId" required>
+                            <option value="">-- Chọn người chơi --</option>
+                        </select>
+                        <input type="number" id="withdrawAmount" placeholder="Số tiền" required>
+                        <button type="submit">Rút Tiền</button>
+                    </form>
+                </div>
+
+                <h3>Lịch Sử Giao Dịch</h3>
+                <div id="transactionsList" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="playersFullscreen" class="fullscreen-view">
+        <div class="fullscreen-header">
+            <h2>👥 Quản Lý Người Chơi</h2>
+            <button class="fullscreen-close-btn" onclick="closeFullscreen('players')">✖ Đóng</button>
+        </div>
+        <div class="fullscreen-content">
+            <div id="playersFullscreenContent"></div>
+        </div>
+    </div>
+
+    <div id="historyFullscreen" class="fullscreen-view">
+        <div class="fullscreen-header">
+            <h2>📜 Lịch Sử Cược</h2>
+            <button class="fullscreen-close-btn" onclick="closeFullscreen('history')">✖ Đóng</button>
+        </div>
+        <div class="fullscreen-content">
+            <div id="historyFullscreenContent"></div>
+        </div>
+    </div>
+
+    <div id="transactionsFullscreen" class="fullscreen-view">
+        <div class="fullscreen-header">
+            <h2>💳 Giao Dịch</h2>
+            <button class="fullscreen-close-btn" onclick="closeFullscreen('transactions')">✖ Đóng</button>
+        </div>
+        <div class="fullscreen-content">
+            <div id="transactionsFullscreenContent">
+                <div class="transaction-section">
+                    <h3>Nạp Tiền</h3>
+                    <form onsubmit="depositMoney(); return false;">
+                        <select id="depositUserIdFullscreen" required>
+                            <option value="">-- Chọn người chơi --</option>
+                        </select>
+                        <input type="number" id="depositAmountFullscreen" placeholder="Số tiền" required>
+                        <button type="submit">Nạp Tiền</button>
+                    </form>
+                </div>
+
+                <div class="transaction-section">
+                    <h3>Rút Tiền</h3>
+                    <form onsubmit="withdrawMoney(); return false;">
+                        <select id="withdrawUserIdFullscreen" required>
+                            <option value="">-- Chọn người chơi --</option>
+                        </select>
+                        <input type="number" id="withdrawAmountFullscreen" placeholder="Số tiền" required>
+                        <button type="submit">Rút Tiền</button>
+                    </form>
+                </div>
+
+                <h3>Lịch Sử Giao Dịch</h3>
+                <div id="transactionsListFullscreen" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
